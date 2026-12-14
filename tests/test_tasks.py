@@ -102,3 +102,45 @@ def test_edit_invalid_due_raises(db):
 def test_valid_due_still_works(db):
     tasks.add("写周报", db, due="2026-12-20")
     assert tasks.list_all(db)[0]["due"] == "2026-12-20"
+
+
+def test_list_all_includes_done(db):
+    tasks.add("任务A", db)
+    tasks.add("任务B", db)
+    tasks.done(1, db)
+    assert len(tasks.list_all(db, status="all")) == 2
+
+
+def test_list_only_todo_hides_done(db):
+    tasks.add("任务A", db)
+    tasks.add("任务B", db)
+    tasks.done(1, db)
+    todos = tasks.list_all(db, status="todo")
+    assert len(todos) == 1
+    assert todos[0]["title"] == "任务B"
+
+
+def test_list_only_done(db):
+    tasks.add("任务A", db)
+    tasks.add("任务B", db)
+    tasks.done(1, db)
+    dones = tasks.list_all(db, status="done")
+    assert len(dones) == 1
+    assert dones[0]["title"] == "任务A"
+
+
+def test_list_overdue_only(db):
+    import time
+    tasks.add("过期A", db, due="2020-01-01")
+    tasks.add("过期B", db, due="2020-06-15")
+    tasks.add("未过期", db, due="2099-12-31")
+    tasks.add("无日期", db)
+    tasks.done(3, db)  # 已完成的不算
+    overdue = tasks.list_all(db, overdue=True)
+    assert len(overdue) == 2
+    assert set(t["title"] for t in overdue) == {"过期A", "过期B"}
+
+
+def test_list_overdue_empty(db):
+    tasks.add("正常任务", db, due="2099-01-01")
+    assert tasks.list_all(db, overdue=True) == []

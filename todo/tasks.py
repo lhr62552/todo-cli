@@ -40,8 +40,35 @@ def complete(task_id: int, path=None) -> bool:
     return False
 
 
-def list_all(path=None) -> list:
-    return load(path) if path else load()
+def list_all(path=None, status="all", overdue=False):
+    """
+    status: "todo" | "done" | "all"
+    overdue: True 只看过期且未完成的
+    """
+    tasks = load(path) if path else load()
+    from datetime import datetime
+    today = datetime.now().strftime("%Y-%m-%d")
+
+    result = []
+    for t in tasks:
+        if status == "todo" and t["done"]:
+            continue
+        if status == "done" and not t["done"]:
+            continue
+        if overdue:
+            if t["done"]:
+                continue
+            if not t.get("due"):
+                continue
+            if t["due"] >= today:
+                continue
+        result.append(t)
+    return result
+
+
+def done(task_id: int, path=None) -> bool:
+    """标记任务为已完成（complete 的别名）"""
+    return complete(task_id, path)
 
 
 def edit(task_id: int, path=None, title: str = None, due: str = None) -> bool:
