@@ -76,3 +76,29 @@ def test_edit_keeps_other_fields(db):
     t = tasks.list_all(db)[0]
     assert t["done"] is True
     assert t["due"] == "2026-12-20"
+
+
+def test_add_invalid_due_raises(db):
+    with pytest.raises(ValueError):
+        tasks.add("写周报", db, due="明天")
+
+
+def test_add_invalid_due_format_raises(db):
+    with pytest.raises(ValueError):
+        tasks.add("写周报", db, due="2026/12/20")
+
+
+def test_add_invalid_month_raises(db):
+    with pytest.raises(ValueError):
+        tasks.add("写周报", db, due="2026-13-01")
+
+
+def test_edit_invalid_due_raises(db):
+    tasks.add("写周报", db)
+    with pytest.raises(ValueError):
+        tasks.edit(1, path=db, due="下周五")
+
+
+def test_valid_due_still_works(db):
+    tasks.add("写周报", db, due="2026-12-20")
+    assert tasks.list_all(db)[0]["due"] == "2026-12-20"
