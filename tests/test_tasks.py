@@ -16,7 +16,7 @@ def test_add_returns_incremental_id(db):
 def test_add_persists_task(db):
     tasks.add("写周报", db)
     assert tasks.list_all(db) == [
-        {"id": 1, "title": "写周报", "done": False}
+        {"id": 1, "title": "写周报", "done": False, "due": None}
     ]
 
 
@@ -39,3 +39,15 @@ def test_remove_deletes_task(db):
 
 def test_remove_missing_returns_false(db):
     assert tasks.remove(999, db) is False
+
+
+def test_add_with_due(db):
+    tid = tasks.add("写周报", path=db, due="2026-12-20")
+    item = tasks.list_all(path=db)[0]
+    assert item["id"] == tid
+    assert item["due"] == "2026-12-20"
+
+
+def test_add_without_due_is_none(db):
+    tasks.add("买菜", path=db)
+    assert tasks.list_all(path=db)[0]["due"] is None
