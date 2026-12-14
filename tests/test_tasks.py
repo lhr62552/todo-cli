@@ -1,0 +1,41 @@
+import pytest
+
+from todo import tasks
+
+
+@pytest.fixture
+def db(tmp_path):
+    return tmp_path / "data.json"
+
+
+def test_add_returns_incremental_id(db):
+    assert tasks.add("a", db) == 1
+    assert tasks.add("b", db) == 2
+
+
+def test_add_persists_task(db):
+    tasks.add("写周报", db)
+    assert tasks.list_all(db) == [
+        {"id": 1, "title": "写周报", "done": False}
+    ]
+
+
+def test_complete_marks_done(db):
+    tasks.add("a", db)
+    assert tasks.complete(1, db) is True
+    assert tasks.list_all(db)[0]["done"] is True
+
+
+def test_complete_missing_returns_false(db):
+    assert tasks.complete(999, db) is False
+
+
+def test_remove_deletes_task(db):
+    tasks.add("a", db)
+    tasks.add("b", db)
+    assert tasks.remove(1, db) is True
+    assert [t["id"] for t in tasks.list_all(db)] == [2]
+
+
+def test_remove_missing_returns_false(db):
+    assert tasks.remove(999, db) is False
