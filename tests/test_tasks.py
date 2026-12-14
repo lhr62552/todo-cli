@@ -51,3 +51,28 @@ def test_add_with_due(db):
 def test_add_without_due_is_none(db):
     tasks.add("买菜", path=db)
     assert tasks.list_all(path=db)[0]["due"] is None
+
+
+def test_edit_title(db):
+    tasks.add("旧标题", db)
+    assert tasks.edit(1, path=db, title="新标题") is True
+    assert tasks.list_all(db)[0]["title"] == "新标题"
+
+
+def test_edit_due(db):
+    tasks.add("写周报", db)
+    assert tasks.edit(1, path=db, due="2026-12-25") is True
+    assert tasks.list_all(db)[0]["due"] == "2026-12-25"
+
+
+def test_edit_missing_returns_false(db):
+    assert tasks.edit(99, path=db, title="x") is False
+
+
+def test_edit_keeps_other_fields(db):
+    tasks.add("写周报", db, due="2026-12-20")
+    tasks.complete(1, db)
+    tasks.edit(1, path=db, title="改标题")
+    t = tasks.list_all(db)[0]
+    assert t["done"] is True
+    assert t["due"] == "2026-12-20"

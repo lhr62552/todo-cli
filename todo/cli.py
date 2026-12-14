@@ -21,6 +21,11 @@ def main():
     p_rm = sub.add_parser("remove", help="删除任务")
     p_rm.add_argument("id", type=int)
 
+    p_edit = sub.add_parser("edit", help="编辑任务")
+    p_edit.add_argument("id", type=int)
+    p_edit.add_argument("--title", help="新任务标题")
+    p_edit.add_argument("--due", help="新截止日期 YYYY-MM-DD")
+
     args = parser.parse_args()
 
     if args.cmd == "add":
@@ -39,6 +44,12 @@ def main():
             if due and not t["done"] and due < today:
                 suffix += " [过期]"
             print(f"[{mark}] #{t['id']} {t['title']}{suffix}")
+    elif args.cmd == "edit":
+        if args.title is None and args.due is None:
+            print("请至少提供 --title 或 --due")
+        else:
+            ok = tasks.edit(args.id, title=args.title, due=args.due)
+            print(f"已更新 #{args.id}" if ok else f"未找到任务 #{args.id}")
     elif args.cmd == "complete":
         ok = tasks.complete(args.id)
         print(f"已完成 #{args.id}" if ok else f"未找到任务 #{args.id}")
