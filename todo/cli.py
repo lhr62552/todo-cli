@@ -29,7 +29,11 @@ def main():
     args = parser.parse_args()
 
     if args.cmd == "add":
-        tid = tasks.add(args.title, due=args.due)
+        try:
+            tid = tasks.add(args.title, due=args.due)
+        except ValueError as e:
+            print(e)
+            return
         print(f"已添加 #{tid}: {args.title}")
     elif args.cmd == "list":
         items = tasks.list_all()
@@ -48,7 +52,11 @@ def main():
         if args.title is None and args.due is None:
             print("请至少提供 --title 或 --due")
         else:
-            ok = tasks.edit(args.id, title=args.title, due=args.due)
+            try:
+                ok = tasks.edit(args.id, title=args.title, due=args.due)
+            except ValueError as e:
+                print(e)
+                return
             print(f"已更新 #{args.id}" if ok else f"未找到任务 #{args.id}")
     elif args.cmd == "complete":
         ok = tasks.complete(args.id)

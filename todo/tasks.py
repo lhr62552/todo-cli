@@ -1,8 +1,19 @@
+from datetime import datetime
 """业务逻辑层。"""
 from .storage import load, save
 
 
+
+def _validate_due(due):
+    if due is None:
+        return
+    try:
+        datetime.strptime(due, "%Y-%m-%d")
+    except (ValueError, TypeError):
+        raise ValueError(f"日期格式错误: {due!r}，应为 YYYY-MM-DD")
+
 def add(title: str, path=None, due: str = None) -> int:
+    _validate_due(due)
     tasks = load(path) if path else load()
     new_id = max((t["id"] for t in tasks), default=0) + 1
     tasks.append({"id": new_id, "title": title, "done": False, "due": due})
@@ -34,6 +45,7 @@ def list_all(path=None) -> list:
 
 
 def edit(task_id: int, path=None, title: str = None, due: str = None) -> bool:
+    _validate_due(due)
     tasks = load(path) if path else load()
     for t in tasks:
         if t["id"] == task_id:
