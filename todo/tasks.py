@@ -31,3 +31,16 @@ def complete(task_id: int, path=None) -> bool:
 
 def list_all(path=None) -> list:
     return load(path) if path else load()
+
+
+def edit(task_id: int, path=None, title: str = None, due: str = None) -> bool:
+    tasks = load(path) if path else load()
+    for t in tasks:
+        if t["id"] == task_id:
+            if title is not None:
+                t["title"] = title
+            if due is not None:
+                t["due"] = due
+            save(tasks, path) if path else save(tasks)
+            return True
+    return False
