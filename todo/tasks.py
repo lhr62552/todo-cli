@@ -2,10 +2,10 @@
 from .storage import load, save
 
 
-def add(title: str, path=None) -> int:
+def add(title: str, path=None, due: str = None) -> int:
     tasks = load(path) if path else load()
     new_id = max((t["id"] for t in tasks), default=0) + 1
-    tasks.append({"id": new_id, "title": title, "done": False})
+    tasks.append({"id": new_id, "title": title, "done": False, "due": due})
     save(tasks, path) if path else save(tasks)
     return new_id
 
