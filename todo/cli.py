@@ -13,7 +13,11 @@ def main():
     p_add.add_argument("title", help="任务标题")
     p_add.add_argument("--due", help="截止日期 YYYY-MM-DD")
 
-    sub.add_parser("list", help="列出全部任务")
+    p_list = sub.add_parser("list", help="列出全部任务")
+    p_list.add_argument("--status", choices=["todo", "done", "all"],
+                        default="all", help="按状态筛选（默认 all）")
+    p_list.add_argument("--overdue", action="store_true",
+                        help="只显示已过期且未完成的任务")
 
     p_done = sub.add_parser("complete", help="标记任务完成")
     p_done.add_argument("id", type=int)
@@ -36,7 +40,7 @@ def main():
             return
         print(f"已添加 #{tid}: {args.title}")
     elif args.cmd == "list":
-        items = tasks.list_all()
+        items = tasks.list_all(status=args.status, overdue=args.overdue)
         if not items:
             print("（暂无任务）")
             return
