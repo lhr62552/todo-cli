@@ -1,5 +1,7 @@
 # todo-cli
 
+<![Test>](https://github.com/lhr62552/todo-cli/actions/workflows/test.yml)
+
 一个命令行待办事项管理工具，支持添加、查看、完成、删除任务，数据以 JSON 格式本地存储。
 
 ## 安装
